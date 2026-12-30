@@ -42,9 +42,7 @@ const W_={en:{work:'Work',contact:'Contact',other:'العربية',ol:'ar',go:'G
 const A_=(u,s)=>`<a href="${u}" target="_blank" rel="noopener"><bdi>${s}</bdi></a>`,CC=['https://sketchfab.com/models/34ce748d9a4b4de7b035cfe5cb97f5d1','https://sketchfab.com/models/1410e5fe6ea54eec9b2feaec031061fa','https://creativecommons.org/licenses/by/4.0/'];
 const credit=()=>`<p class="cr">${lang==='ar'?`الشاحنة في مشهد المدينة مبنية على نموذج ${A_(CC[0],'MAN TGX')} من <bdi>DevPoly3D</bdi> ونموذج ${A_(CC[1],'Container Semi-Trailer')} من <bdi>Vebis_V_stolb_GT</bdi>، برخصة ${A_(CC[2],'CC BY 4.0')} بعد تبسيطهما وتغيير ألوانهما.`:`The truck in the city is made from ${A_(CC[0],'MAN TGX')} by DevPoly3D and ${A_(CC[1],'Container Semi-Trailer')} by Vebis_V_stolb_GT, both under ${A_(CC[2],'CC BY 4.0')}, simplified and recoloured.`}</p>`;
 const KEY=['orbit','city','devices','interface','pixels','silicon','data','atom'];
-const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
-const hot=window.claude?.hot,was=hot?.data??{};
-let lang=was.lang||store('mazin-lang')||(/^ar/.test(navigator.language)?'ar':'en'),query=was.q??'insulin';
+let query=was.q??'insulin';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),t_=()=>W_[lang];
 const workHTML=()=>WORK.map(w=>{const t=t_(),[n,d,r,f]=w[lang];return`<article id="p-${w.id}" class="${PIC[w.id]?'big':''}" style="--pc:${w.c}">${PIC[w.id]?`<img alt="" src="${PIC[w.id]}">`:''}<h3 dir="auto">${esc(n)}</h3>${r?`<p class="ro">${esc(r)}</p>`:''}<p>${esc(d)}</p>${f?`<ul>${f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${w.s?`<p class="s"><bdi dir="ltr">${esc(w.s)}</bdi></p>`:''}<div class="row">${w.u?`<a class="b" href="${w.u}" target="_blank" rel="noopener">${t.open} ${new URL(w.u).host.replace('www.','')}</a>`:''}<button class="b see" data-see="${w.id}">${t.see}</button></div></article>`}).join('');
 const linksHTML=()=>`<div class="row"><a class="b m" href="${CV}" target="_blank" rel="noopener">${t_().cv}</a><a class="b" href="${GH}" target="_blank" rel="noopener">GitHub</a><a class="b" href="${XX}" target="_blank" rel="noopener">X</a></div>`;

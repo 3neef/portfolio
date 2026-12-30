@@ -4,6 +4,8 @@ const $=s=>document.querySelector(s),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),C=c=>
 const clamp=(x,a=0,b=1)=>min(b,max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)},damp=(a,b,k,dt)=>lerp(a,b,1-exp(-k*dt));
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* let the page draw. Between two heavy steps, this is what keeps the opening moving */
+const breathe=()=>new Promise(r=>{requestAnimationFrame(()=>setTimeout(r));setTimeout(r,80)});
 const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches,TOUCH=matchMedia('(pointer:coarse)').matches||innerWidth<700;
 
 /* ---------- renderer. Every layer draws to a float target, then one pass joins two layers into one picture ---------- */
@@ -124,5 +126,11 @@ function frame(z){const zz=mod(z,N),i=floor(zz)%N,f=zz-floor(zz),A=LV[i],B=LV[(i
   for(let n=BL.length-2;n>=0;n--){const lo=n===BL.length-2?BL[n+1][0]:BL[n+1][1];mUp.uniforms.A.value=lo.texture;mUp.uniforms.B.value=BL[n][0].texture;mUp.uniforms.p.value.set(1/lo.width,1/lo.height);mUp.uniforms.k.value=.95;pass(mUp,BL[n][1])}
   const w=sst(.6,1,f),o=mOut.uniforms,g=k=>lerp(A.look?.[k]??DEF[k],B.look?.[k]??DEF[k],w);o.A.value=RC.texture;o.B.value=BL[0][1].texture;o.t.value=U.T.value;o.bloom.value=g('bloom');o.ex.value=g('ex');o.vig.value=g('vig');o.ca.value=CALM?0:min(.05,abs(vel)*.02);pass(mOut,RD);mAA.uniforms.A.value=RD.texture;mAA.uniforms.p.value.set(1/RD.width,1/RD.height);pass(mAA,RE);mFin.uniforms.A.value=RE.texture;mFin.uniforms.s.value.set(RE.width,RE.height);mFin.uniforms.t.value=U.T.value;pass(mFin,null)}
 const DEF={bloom:.16,ex:1,vig:.55};
+/* shaders compile off this thread, each scene from the moment it is built, so the opening never stalls. The desk goes last: its window shows the city, that view sets its light, and asking the card for it any earlier would wait behind every other shader */
+const JOBS=[],warm=(sc,rt,c=fcam)=>{ren.setRenderTarget(rt);const j=ren.compileAsync(sc,c);JOBS.push(j);return j},film=(rt,...m)=>{const s=new T.Scene();m.forEach(m=>s.add(new T.Mesh(tri,m)));return warm(s,rt)};
+const heat=i=>{if(i!==2)warm(LV[i].scene,RA,cam);if(i===7)JOBS.push(Promise.all([...JOBS]).then(async()=>{const L=LV[2];PAINT.forEach(a=>pass(...a));await breathe();fit();pose(L,REST);L.upd(REST,0,.016,0);await breathe();ren.setRenderTarget(RA);return ren.compileAsync(L.scene,cam)}))};
+/* textures the graphics card paints once, when it knows how */
+const PAINT=[],paint=(...a)=>{PAINT.push(a);film(a[1],a[0])};
+film(RC,mJoin,mDown,mUp,mCoc,mBok,mSoft,mOut,mAA);film(null,mFin);
 /* distance at which the portal just covers the screen */
 const cover=(a,b)=>min(b/TAN,a/(TAN*ASP))*.985,coverO=r=>r*.8/(TAN*hypot(1,ASP));

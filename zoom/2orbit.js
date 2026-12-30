@@ -101,6 +101,7 @@ const O={scene,portal,P:portal.position.clone(),N:UPv.clone(),up1:No.clone(),d1:
     nameM.position.copy(pose0).addScaledVector(fw,D).addScaledVector(up,D*TAN*limb(0)+wd*(p?.06:.058));nameM.scale.setScalar(wd);nameM.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(rt,up,fw.clone().negate()));
     },
   setName(l){nameTex.en??=nameDraw('Mazin Hafiz',s=>`600 semi-expanded ${s}px "Mona Sans", sans-serif`,'ltr');nameTex.ar??=nameDraw('مازن حافظ',s=>`700 ${s}px "Aref Ruqaa", serif`,'rtl');nameM.material.uniforms.m.value=nameTex[l]},
-  nameOn:0,ready,
-  upd(f,t,dt){sun.value.copy(RTL>0?S1:S2);sunM.position.copy(cam.position).addScaledVector(sun.value,14);FD.value=1-sst(.31,.44,f);for(let i=SH.length;i--;){const s=SH[i];if((s[1]-=dt)<0){scene.remove(s[0]);s[0].geometry.dispose();s[0].material.dispose();SH.splice(i,1)}}const u=nameM.material.uniforms.a;u.value=this.nameOn*sst(.12,.28,f)*(1-sst(.36,.52,f));nameM.visible=u.value>.002;arcs.forEach(a=>{a.visible=f<.62;a.material.uniforms.o.value=1-sst(.42,.6,f)});gl.value=1-sst(.66,.9,f)*.7;nr.value=sst(.45,.68,f)}};
-const pose0=V(),hitp=V();LV[0]=O}
+  /* dawn 0 puts the sun straight behind the Earth, as seen on arrival; 1 is where it belongs */
+  nameOn:0,dawn:1,ready,
+  upd(f,t,dt){sun.value.copy(RTL>0?S1:S2);if(this.dawn<1)sun.value.lerp(_v.copy(this.P).addScaledVector(this.entry.dir,this.entry.d).negate().normalize(),1-this.dawn).normalize();sunM.position.copy(cam.position).addScaledVector(sun.value,14);FD.value=1-sst(.31,.44,f);for(let i=SH.length;i--;){const s=SH[i];if((s[1]-=dt)<0){scene.remove(s[0]);s[0].geometry.dispose();s[0].material.dispose();SH.splice(i,1)}}const u=nameM.material.uniforms.a;u.value=this.nameOn*sst(.12,.28,f)*(1-sst(.36,.52,f));nameM.visible=u.value>.002;arcs.forEach(a=>{a.visible=f<.62;a.material.uniforms.o.value=1-sst(.42,.6,f)});gl.value=1-sst(.66,.9,f)*.7;nr.value=sst(.45,.68,f)}};
+const pose0=V(),hitp=V(),_v=V();LV[0]=O}

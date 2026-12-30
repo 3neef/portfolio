@@ -27,8 +27,6 @@ let cur_='daar';const WIDE=matchMedia('(min-width:900px)');
 function pick(id){cur_=id;for(const w of WORK){$('#p-'+w.id).classList.toggle('sel',w.id===id);const b=$(`[data-w="${w.id}"]`);b.classList.toggle('sel',w.id===id);b.setAttribute('aria-current',w.id===id)}$('#work').style.setProperty('--pc',WORK.find(w=>w.id===id).c)}
 for(const e of['pointerover','focusin'])$('#work').addEventListener(e,a=>{const b=a.target.closest('[data-w]');if(b&&b.dataset.w!==cur_)pick(b.dataset.w)});
 const openWork=id=>{const d=$('#work');if(id)pick(id);d.showModal();d.scrollTop=0;if(id&&!WIDE.matches)$('#p-'+id)?.scrollIntoView();(WIDE.matches?$(`[data-w="${cur_}"]`):$('[data-x]')).focus({preventScroll:true});blip(1.5,.05)};
-/* metres, in words */
-const fmt=e=>{const m=10**e,U_=lang==='ar'?['كم','م','سم','مم','ميكرومتر','نانومتر']:['km','m','cm','mm','µm','nm'];const n=(v,u)=>`${v>=100?(+v.toPrecision(2)).toLocaleString('en'):v>=10?v.toFixed(0):v.toFixed(1)} ${u}`;return m>=1000?n(m/1000,U_[0]):m>=1?n(m,U_[1]):m>=.01?n(m*100,U_[2]):m>=.0001?n(m*1e3,U_[3]):m>=1e-7?n(m*1e6,U_[4]):n(m*1e9,U_[5])};
 
 /* ================= sound: a falling tone that never reaches the bottom ================= */
 let AC=null,snd=0,au;
@@ -64,10 +62,10 @@ document.addEventListener('click',e=>{const p=e.target.closest('[data-p]'),d=e.t
 $('#home').onclick=()=>goTo(0);$('#bw').onclick=()=>openWork();$('#bc').onclick=()=>goTo(7);$('#bl').onclick=()=>words(lang==='ar'?'en':'ar');$('#skip').onclick=()=>endIntro();
 $('#snd').onclick=()=>{if(!AC)audio();AC.resume?.();snd=snd?0:1;sndUI()};
 function endIntro(){if(!intro)return;intro=null;z=tz=REST;vel=0;fadeT=1;arrive()}
-function arrive(){document.body.classList.add('live');z=tz=REST;nameT=0;namer=1}
+function arrive(){LV[0].dawn=1;document.body.classList.add('live');z=tz=REST;nameT=0;namer=1}
 let fadeT=1,namer=0,nameT=0,slow=0,cnt=0,acc=0;
 function tick(dt,now){DT=dt;U.T.value+=dt;ptr.x=damp(ptr.x,ptr.tx,6,dt);ptr.y=damp(ptr.y,ptr.ty,6,dt);const z0=z;ptr.pit=clamp(ptr.pit,-1.2,1.2);dragT+=dt;if(!ptr.down&&dragT>1.2||abs(vel)>.2){const k=exp(-dt*(abs(vel)>.2?2.5:.8));ptr.yaw*=k;ptr.pit*=k}
-  if(intro){intro.t+=dt;const T_=intro.T,x=clamp(intro.t/T_);const e=x<.5?4*x*x*x:1-(-2*x+2)**3/2,q=lerp(x,e,.62);z=lerp(REST-N,REST,q);vel=(z-z0)/dt;if(x>=1){intro=null;arrive()}}
+  if(intro){intro.t+=dt;LV[0].dawn=sst(-1,2.6,intro.t);const u=max(0,intro.t/intro.T),x=clamp((u<.1?u*u*5:u-.05)/.95),e=x<.5?4*x*x*x:1-(-2*x+2)**3/2,q=lerp(x,e,.62);z=lerp(-N,REST,q);vel=(z-z0)/dt;if(x>=1){intro=null;arrive()}}
   else{idle+=dt;if(hold===1){vel=damp(vel,.75,2.5,dt);z+=vel*dt;tz=z}else{if(idle>.16&&idle<8){const c=floor(tz-REST+(dirn>0?.93:.07));tz=rest(c);idle=9;vmax=max(.6,abs(tz-z)*.7)}
     if(CALM){if(abs(tz-z)>.01&&idle>=9){z=tz;fadeT=1}vel=0}else{const want=clamp((tz-z)*2.6,-vmax,vmax);vel=damp(vel,want,idle<1?9:3.4,dt);z+=vel*dt;if(abs(tz-z)<.0004&&abs(vel)<.002){z=tz;vel=0}}}
     if(abs(z)>N*4){const k=round(z/N)*N;z-=k;tz-=k}}
@@ -75,22 +73,24 @@ function tick(dt,now){DT=dt;U.T.value+=dt;ptr.x=damp(ptr.x,ptr.tx,6,dt);ptr.y=da
   fadeT=max(0,fadeT-dt*1.3);mOut.uniforms.fade.value=fadeT*fadeT;frame(z);hud(z);hum(z)}
 function hud(z){const m=mod(z,N),c=mod(round(z-REST),N),off=z-REST-round(z-REST),a=1-sst(.05,.20,abs(off)),s=$('#say');if(c!==shown)say(c);
   s.style.setProperty('--a',CALM?1:a.toFixed(3));s.style.opacity=live()?sst(0,.45,a):0;$('#shade').style.opacity=live()?a:0;s.classList.toggle('off',a<.6);if(a>.95&&live()&&!seen.has(c)){seen.add(c);$(`#dots [data-i="${c}"]`)?.classList.add('seen')}if(a>.6!==near_){near_=a>.6;if(near_&&live())chime(c)}glow(DT,c,a>.6&&live());typing(DT,c===6&&a>.95&&live());s.inert=a<.4;if(!CALM)s.style.transform=`scale(${exp(off*1.3).toFixed(4)})`;
-  const u=mod(z-REST,N),i=floor(u),k=u-i,e=lerp(EXPO[i],EXPO[(i+1)%N],smoother(k));$('#len').textContent=fmt(e);$('#len').style.fontStretch=(94+min(31,abs(vel)*30)).toFixed(0)+'%';
+  const u=intro&&z<REST-N?0:mod(z-REST,N),i=floor(u),k=u-i,e=lerp(EXPO[i],EXPO[(i+1)%N],smoother(k));$('#len').textContent=fmt(e);$('#len').style.fontStretch=(94+min(31,abs(vel)*30)).toFixed(0)+'%';
   if(c!==lastLay){lastLay=c;$('#lay').textContent=t_().L[c][0];document.querySelectorAll('#dots button').forEach((b,i)=>{b.classList.toggle('on',i===c);i===c?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')})}
   const o=shot.over;cv_.style.cursor=ptr.down&&moved>8?'grabbing':o&&o!=='x'&&a>.4?'pointer':'grab'}
 let near_=false;
 hot?.snapshot?.(()=>({lang,q:query,seen:[...seen],z:live()?mod(z,N):REST}));
 
 /* ================= start ================= */
-//DEV window.G={DB,get sharp(){return sharp},FX,shot,LV,frame,U,ptr,T,ren,get z(){return z},set z(v){z=tz=v},at(q,t=5,v=0){intro=null;vel=v;U.T.value=t;DT=.03;document.body.className='live';z=tz=q;LV[0].nameOn=1;ptr.yaw=ptr.pit=0;mOut.uniforms.fade.value=0;frame(q);hud(q)},fit,words,tick,goTo,step,shove,openWork,stop(){run=0},go(){run=1},PR:()=>PR,q(n){PR=n;size()}};
-let run=1,tried=null,held=0;const sharp=[];
+//DEV window.G={DB,get sharp(){return sharp},FX,shot,LV,frame,U,ptr,T,ren,get z(){return z},set z(v){z=tz=v},at(q,t=5,v=0){intro=null;LV[0].dawn=1;vel=v;U.T.value=t;DT=.03;document.body.className='live';z=tz=q;LV[0].nameOn=1;ptr.yaw=ptr.pit=0;mOut.uniforms.fade.value=0;frame(q);hud(q)},fit,words,tick,goTo,step,shove,openWork,stop(){run=0},go(){run=1},PR:()=>PR,q(n){PR=n;size()}};
+let run=1,tried=null,held=0,ok_=0;const sharp=[];
+fit();JOBS.forEach(j=>j.then(()=>LOAD.at(.62+.26*++ok_/JOBS.length)));
 await Promise.race([wait(5000),Promise.all([document.fonts.load('620 80px "Mona Sans"','Mazin'),document.fonts.load('700 80px "Aref Ruqaa"','مازن'),document.fonts.load('600 80px Alexandria','مازن'),LV[0].ready,LV[1].ready,LV[3].ready])]);
-fit();words(lang);LV[6].search(query);
-for(let i=0;i<N;i++){frame(i+.9);frame(i+REST);$('#load u').style.width=(i+1)/N*100+'%';await wait(20)}
+words(lang);LV[6].search(query);await Promise.race([wait(9000),Promise.all(JOBS)]);
+for(let i=0;i<N;i++){frame(i+.9);await breathe();frame(i+REST);LOAD.at(.88+.12*(i+1)/N);await breathe()}
+await LOAD.done();
 let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fit,60)});
 const at0=KEY.indexOf(location.hash.slice(1));
 window.UP=performance.now();document.body.className='';
-if(was.z!==undefined||at0>=0||CALM){z=tz=was.z!==undefined?rest(round(was.z-REST)):rest(max(0,at0));document.body.classList.add('live');namer=1}else intro={t:0,T:11};
+if(was.z!==undefined||at0>=0||CALM){z=tz=was.z!==undefined?rest(round(was.z-REST)):rest(max(0,at0));document.body.classList.add('live');namer=1}else intro={t:-1,T:11};
 if(location.hash==='#work'){endIntro();openWork()}
 addEventListener('hashchange',()=>{const i=KEY.indexOf(location.hash.slice(1));if(i>=0){endIntro();goTo(i)}});
 let last=performance.now();
